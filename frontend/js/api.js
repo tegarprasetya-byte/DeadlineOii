@@ -2,9 +2,43 @@ const SUPABASE_URL = 'https://phxcpslspoybulpqftmd.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_bwS-rQo7vqBnK5np0QROcw_8N5QT0mu';
 const SESSION_KEY = 'deadlineoii_supabase_session';
 const PUSH_API_URL = 'https://deadlineoii-push.tegarsnpmb.workers.dev';
+const TASK_ATTACHMENT_BUCKET = 'task-attachments';
+const TASK_ATTACHMENT_MAX_BYTES = 20 * 1024 * 1024;
+const TASK_ATTACHMENT_TYPES = new Set([
+  'application/pdf',
+  'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+]);
 
 export function getSession() {
   try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (_) { return null; }
+}
+
+export async function uploadTaskAttachment(file) {
+  if (!file) return null;
+  const session = getSession();
+  if (!session?.user?.id || !session?.access_token) throw new Error('Sesi login sudah berakhir. Silakan login lagi.');
+  const extension = file.name.split('.').pop()?.toLowerCase() || '';
+  if (!TASK_ATTACHMENT_TYPES.has(file.type) && !new Set(['pdf', 'ppt', 'pptx']).has(extension)) {
+    throw new Error('Lampiran hanya boleh berupa PDF, PPT, atau PPTX.');
+  }
+  if (file.size > TASK_ATTACHMENT_MAX_BYTES) throw new Error('Ukuran lampiran maksimal 20 MB.');
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const path = `${session.user.id}/${crypto.randomUUID()}-${safeName}`;
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${TASK_ATTACHMENT_BUCKET}/${path}`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': file.type || 'application/octet-stream',
+      'x-upsert': 'false',
+    },
+    body: file,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || data.error || `Upload lampiran gagal (${res.status}).`);
+  return { path, name: file.name, url: `${SUPABASE_URL}/storage/v1/object/public/${TASK_ATTACHMENT_BUCKET}/${path}` };
 }
 
 function urlBase64ToUint8Array(value) {

@@ -1,4 +1,4 @@
-import { api } from '../api.js';
+import { api, uploadTaskAttachment } from '../api.js';
 
 export const DAY_NAMES = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 export const STATUS_LABELS = {
@@ -195,6 +195,11 @@ export async function openTaskModal(initial = {}, onSaved) {
         <label class="field">Label Tautan
           <input name="attachment_label" value="${esc(initial.attachment_label || '')}" placeholder="Misal: Repo GitHub">
         </label>
+        <label class="field full attachment-upload-field">Upload Materi Dosen (Opsional)
+          <input name="attachment_file" type="file" accept=".pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+          <small class="field-help">PDF, PPT, atau PPTX · maksimal 20 MB. Jika diisi, file ini menggantikan tautan berkas di atas.</small>
+          ${initial.attachment_url ? `<small class="field-help">Lampiran saat ini: <a href="${esc(initial.attachment_url)}" target="_blank" rel="noopener">${esc(initial.attachment_label || 'Buka lampiran')}</a></small>` : ''}
+        </label>
         <label class="field full">Catatan Singkat
           <textarea name="notes" rows="2">${esc(initial.notes || '')}</textarea>
         </label>
@@ -213,6 +218,7 @@ export async function openTaskModal(initial = {}, onSaved) {
   wrap.querySelector('#taskForm').onsubmit = async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
+    const attachmentFile = wrap.querySelector('input[name="attachment_file"]').files[0];
     const reminders = [...wrap.querySelectorAll('input[name="rem"]:checked')].map((el) => Number(el.value));
     const customVal = Number(fd.get('custom_val'));
     if (customVal > 0) reminders.push(customVal * Number(fd.get('custom_unit')));
@@ -235,6 +241,14 @@ export async function openTaskModal(initial = {}, onSaved) {
     };
 
     try {
+      const submitButton = e.target.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      if (attachmentFile) {
+        submitButton.textContent = 'Mengunggah materi...';
+        const uploaded = await uploadTaskAttachment(attachmentFile);
+        payload.attachment_url = uploaded.url;
+        payload.attachment_label = uploaded.name;
+      }
       const res = isEdit
         ? await api.put(`/api/tasks/${initial.id}`, payload)
         : await api.post('/api/tasks', payload);
@@ -246,6 +260,9 @@ export async function openTaskModal(initial = {}, onSaved) {
       if (onSaved) onSaved(res.task);
     } catch (err) {
       window.showToast(err.message, 'error');
+      const submitButton = e.target.querySelector('button[type="submit"]');
+      submitButton.disabled = false;
+      submitButton.textContent = isEdit ? 'Simpan Perubahan' : 'Buat Tugas';
     }
   };
 }
