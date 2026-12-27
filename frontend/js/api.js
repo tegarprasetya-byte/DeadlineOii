@@ -17,7 +17,9 @@ export async function enablePushNotifications(registration) {
   const session = getSession();
   if (!session?.user?.id || !registration?.pushManager) throw new Error('Push notification belum didukung browser ini.');
   const keyRes = await fetch(`${PUSH_API_URL}/vapid-public-key`);
+  if (!keyRes.ok) throw new Error(`Server notifikasi tidak dapat dihubungi (${keyRes.status}).`);
   const { publicKey } = await keyRes.json();
+  if (!publicKey) throw new Error('Kunci notifikasi belum tersedia.');
   const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) });
   const reminders = await supabaseRequest('task_reminders?select=id,remind_at,label,tasks(title)&status=in.(scheduled,sent)');
   const res = await fetch(`${PUSH_API_URL}/subscribe`, {
@@ -25,7 +27,7 @@ export async function enablePushNotifications(registration) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ user_id: session.user.id, subscription, reminders: reminders.map((item) => ({ id: item.id, remind_at: item.remind_at, label: item.label, task_title: item.tasks?.title || 'Tugas' })) }),
   });
-  if (!res.ok) throw new Error('Pendaftaran notifikasi gagal.');
+  if (!res.ok) throw new Error(`Pendaftaran notifikasi gagal (${res.status}).`);
   return subscription;
 }
 

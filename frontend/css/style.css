@@ -62,10 +62,11 @@ body.is-navigating::before { content: "Membuka halaman…"; position: fixed; z-i
   z-index: 30;
 }
 .brand {
-  display: flex; align-items: center; gap: 10px;
-  font-weight: 700; font-size: 18px; padding: 4px 10px 16px;
-  color: var(--primary);
+  display: flex; align-items: center; padding: 4px 10px 16px;
+  color: var(--primary); min-height: 42px;
 }
+.brand img { display: block; width: 172px; height: auto; max-height: 30px; object-fit: contain; object-position: left center; }
+.auth-logo { display: block; width: 150px; height: 150px; object-fit: contain; margin: -8px auto 8px; }
 .nav-link {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 12px; border-radius: 10px;

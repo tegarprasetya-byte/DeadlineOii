@@ -43,15 +43,23 @@ async function enableNotifications() {
     return;
   }
   const registration = await registerPwa();
-  if (registration) {
-    try { await enablePushNotifications(registration); } catch (error) { showToast(error.message, 'warn'); }
+  if (!registration) {
+    showToast('Service Worker tidak dapat dijalankan. Buka website melalui HTTPS.', 'warn');
+    return;
+  }
+  try {
+    await enablePushNotifications(registration);
     await registration.showNotification('DeadlineOii aktif', {
       body: 'Notifikasi pengingat tugas sudah diaktifkan.',
-      icon: '/icons/icon.svg',
-      badge: '/icons/icon.svg',
+      icon: '/icons/deadlineoii-icon.webp',
+      badge: '/icons/deadlineoii-icon.webp',
       tag: 'deadlineoii-enabled',
       data: { url: '/kalender' },
     });
+    showToast('Notifikasi berhasil diaktifkan.');
+  } catch (error) {
+    showToast(error.message || 'Notifikasi gagal diaktifkan.', 'warn');
+    return;
   }
   localStorage.setItem('deadlineoii_notifications', 'enabled');
   document.getElementById('notificationEnableBtn')?.remove();
@@ -207,7 +215,7 @@ export function initLayout(activeId) {
   root.innerHTML = `
     <div class="app-shell">
       <aside class="sidebar" id="sidebar">
-        <div class="brand">⏱️ DeadlineOii</div>
+        <a class="brand" href="/" aria-label="DeadlineOii - Beranda"><img src="/assets/deadlineoii-wordmark.webp" alt="DeadlineOii"></a>
         ${NAV_ITEMS.map((i) => `<a class="nav-link ${i.id === activeId ? 'active' : ''}" href="${i.href}">${i.icon} <span>${i.label}</span></a>`).join('')}
       </aside>
       <div class="main-area">
@@ -252,6 +260,7 @@ function renderAuthGate(root) {
   root.innerHTML = `
     <div class="modal-backdrop" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);">
       <form id="authForm" class="modal" style="max-width:420px;width:calc(100% - 32px);">
+        <img class="auth-logo" src="/assets/deadlineoii-logo.webp" alt="DeadlineOii">
         <div class="modal-head"><h2 id="authTitle">Masuk ke DeadlineOii</h2></div>
         <p class="subtitle" id="authHint">Data tugasmu hanya bisa dibuka setelah login.</p>
         <label class="field full">Email<input name="email" type="email" required autocomplete="email" placeholder="nama@email.com"></label>

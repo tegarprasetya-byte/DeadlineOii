@@ -5,6 +5,9 @@ const APP_SHELL = [
   '/css/style.css',
   '/manifest.webmanifest',
   '/icons/icon.svg',
+  '/icons/deadlineoii-icon.webp',
+  '/assets/deadlineoii-logo.webp',
+  '/assets/deadlineoii-wordmark.webp',
   '/tugas',
   '/kalender',
   '/mata-kuliah',
@@ -49,8 +52,8 @@ self.addEventListener('push', (event) => {
   try { payload = event.data ? event.data.json() : {}; } catch (_) {}
   event.waitUntil(self.registration.showNotification(payload.title || 'DeadlineOii', {
     body: payload.body || 'Ada pengingat tugas baru.',
-    icon: '/icons/icon.svg',
-    badge: '/icons/icon.svg',
+    icon: '/icons/deadlineoii-icon.webp',
+    badge: '/icons/deadlineoii-icon.webp',
     tag: payload.tag || 'deadlineoii-reminder',
     data: { url: payload.url || '/kalender' },
     vibrate: [200, 100, 200],
