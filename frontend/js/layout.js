@@ -215,7 +215,7 @@ export function initLayout(activeId) {
   root.innerHTML = `
     <div class="app-shell">
       <aside class="sidebar" id="sidebar">
-        <a class="brand" href="/" aria-label="DeadlineOii - Beranda"><img src="/assets/deadlineoii-wordmark.webp" alt="DeadlineOii"></a>
+        <a class="brand" href="/" aria-label="DeadlineOii - Beranda"><span class="brand-mark">⏱</span><span class="brand-name">DeadlineOii</span></a>
         ${NAV_ITEMS.map((i) => `<a class="nav-link ${i.id === activeId ? 'active' : ''}" href="${i.href}">${i.icon} <span>${i.label}</span></a>`).join('')}
       </aside>
       <div class="main-area">
