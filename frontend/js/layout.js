@@ -167,12 +167,35 @@ function openNotifModal() {
   });
 }
 
+function bindNavigationFeedback() {
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href]');
+    if (!link || event.defaultPrevented || link.target === '_blank' || link.hasAttribute('download')) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, window.location.href);
+    if (url.origin !== window.location.origin || url.pathname.startsWith('/api/') || url.href === window.location.href) return;
+    document.body.classList.add('is-navigating');
+  }, { passive: true });
+
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(() => {
+      NAV_ITEMS.forEach(({ href }) => {
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = href;
+        document.head.appendChild(link);
+      });
+    }, { timeout: 1800 });
+  }
+}
+
 export function initLayout(activeId) {
   applyTheme(localStorage.getItem('tenggatku_theme') || 'light');
   registerPwa();
   const root = document.getElementById('app');
   if (!getSession()?.access_token) {
     renderAuthGate(root);
+    document.body.classList.add('app-ready');
     return false;
   }
   const pageContent = root.innerHTML;
@@ -207,6 +230,7 @@ export function initLayout(activeId) {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     applyTheme(next);
   };
+  bindNavigationFeedback();
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
@@ -216,6 +240,7 @@ export function initLayout(activeId) {
 
   pollReminders();
   setInterval(pollReminders, 30000);
+  document.body.classList.add('app-ready');
   return true;
 }
 

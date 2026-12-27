@@ -1,10 +1,17 @@
-const CACHE_NAME = 'deadlineoii-static-v1';
+const CACHE_NAME = 'deadlineoii-static-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/css/style.css',
   '/manifest.webmanifest',
   '/icons/icon.svg',
+  '/tugas.html',
+  '/kalender.html',
+  '/mata-kuliah.html',
+  '/proyek.html',
+  '/catatan.html',
+  '/nilai.html',
+  '/pengaturan.html',
 ];
 
 self.addEventListener('install', (event) => {
@@ -18,7 +25,19 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) return;
-  event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+  const url = new URL(event.request.url);
+  if (!/\.(html?|js|css|svg|webmanifest)$/.test(url.pathname)) return;
+  event.respondWith((async () => {
+    const cached = await caches.match(event.request);
+    const network = fetch(event.request).then((response) => {
+      if (response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+      }
+      return response;
+    }).catch(() => cached);
+    return cached || network;
+  })());
 });
 
 self.addEventListener('push', (event) => {
