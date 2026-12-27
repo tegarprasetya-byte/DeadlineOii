@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proyek Kelompok — DeadlineOii</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<div id="app">
+  <div class="page-header">
+    <div><h1>Proyek Kelompok</h1><p class="subtitle">Pantau pembagian tugas, progres anggota, dan tautan bersama.</p></div>
+    <button class="btn btn-primary" id="addProjectBtn">+ Proyek Baru</button>
+  </div>
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-title">Tugas Kelompok Menunggu Kontribusi / Dekat Tenggat</div>
+    <div class="grid grid-3" id="waitingList"></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:16px;" id="projectList"></div>
+</div>
+<script type="module" src="/js/controllers/projectsPage.js"></script>
+</body>
+</html>

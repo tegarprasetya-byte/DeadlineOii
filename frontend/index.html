@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Beranda — DeadlineOii</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<div id="app">
+  <div class="page-header">
+    <div><h1>Beranda</h1><p class="subtitle">Ringkasan tugas, jadwal hari ini, dan tenggat terdekat.</p></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <button class="btn btn-primary" id="quickAddTask">+ Tugas</button>
+      <a class="btn" href="/mata-kuliah.html">+ Mata Kuliah</a>
+      <a class="btn" href="/catatan.html">+ Catatan</a>
+      <a class="btn" href="/kalender.html">+ Agenda</a>
+    </div>
+  </div>
+  <div class="grid grid-4" id="statsGrid" style="margin-bottom:18px;"></div>
+  <div class="grid grid-2">
+    <div class="card"><div class="card-title"><span id="todayTitle">Jadwal Kuliah Hari Ini</span><a class="subtitle" href="/kalender.html">Lihat Kalender →</a></div><div id="todaySchedules" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+    <div class="card"><div class="card-title">Tugas Terlambat</div><div id="overdueList" style="display:flex;flex-direction:column;gap:10px;"></div></div>
+    <div class="card"><div class="card-title">Tenggat Paling Dekat <a class="subtitle" href="/tugas.html">Semua →</a></div><div id="upcomingList" style="display:flex;flex-direction:column;gap:10px;"></div></div>
+    <div class="card"><div class="card-title">Belum Mulai Dikerjakan</div><div id="notStartedList" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+  </div>
+</div>
+<script type="module" src="/js/controllers/dashboardPage.js"></script>
+</body>
+</html>

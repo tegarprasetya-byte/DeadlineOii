@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catatan & Berkas — DeadlineOii</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<div id="app">
+  <div class="page-header">
+    <div><h1>Catatan & Berkas</h1><p class="subtitle">Simpan catatan kuliah, instruksi dosen, dan tautan belajar.</p></div>
+    <button class="btn btn-primary" id="addNoteBtn">+ Tambah Catatan</button>
+  </div>
+  <div class="filter-bar">
+    <input id="noteSearch" placeholder="Cari catatan...">
+    <select id="noteCat">
+      <option value="">Semua Kategori</option>
+      <option value="catatan_kuliah">Catatan Kuliah</option>
+      <option value="instruksi_dosen">Instruksi Dosen</option>
+      <option value="perubahan_deadline">Perubahan Deadline</option>
+      <option value="pertanyaan">Perlu Ditanyakan</option>
+      <option value="berkas">Tautan & Berkas</option>
+    </select>
+  </div>
+  <div class="grid grid-3" id="noteGrid"></div>
+</div>
+<script type="module" src="/js/controllers/notesPage.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Semua Tugas — DeadlineOii</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<div id="app">
+  <div class="page-header">
+    <div><h1>Semua Tugas</h1><p class="subtitle">Kelola tugas individu, kelompok, praktikum, kuis, dan ujian.</p></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <button class="btn" id="exportWaBtn">📋 Salin WA</button>
+      <a class="btn" href="/api/tasks/export?format=csv">⬇ CSV</a>
+      <a class="btn" href="/api/tasks/export?format=json">⬇ JSON</a>
+      <button class="btn btn-primary" id="addTaskBtn">+ Tambah Tugas</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-view="aktif">Deadline Terdekat</button>
+    <button class="tab-btn" data-view="kelompok">Tugas Kelompok</button>
+    <button class="tab-btn" data-view="terlambat">Terlambat</button>
+    <button class="tab-btn" data-view="selesai">Selesai</button>
+    <button class="tab-btn" data-view="semua">Semua</button>
+  </div>
+  <div class="filter-bar">
+    <input id="searchTask" placeholder="Cari tugas...">
+    <select id="filterCourse"><option value="">Semua Mata Kuliah</option></select>
+    <select id="filterPriority"><option value="">Semua Prioritas</option><option value="tinggi">Tinggi</option><option value="sedang">Sedang</option><option value="rendah">Rendah</option></select>
+    <select id="sortTask"><option value="deadline">Urut: Deadline</option><option value="priority">Urut: Prioritas</option><option value="course">Urut: Mata Kuliah</option><option value="newest">Urut: Terbaru</option></select>
+  </div>
+  <div class="grid grid-2" id="taskList"></div>
+</div>
+<script type="module" src="/js/controllers/tasksPage.js"></script>
+</body>
+</html>

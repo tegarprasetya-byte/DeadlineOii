@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pengaturan — DeadlineOii</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<div id="app">
+  <div class="page-header"><div><h1>Pengaturan Pengingat & Akun</h1><p class="subtitle">Sesuaikan profil, pengingat bawaan, notifikasi, dan tema.</p></div></div>
+  <div class="grid grid-2">
+    <form class="card form-grid" id="settingsForm">
+      <div class="card-title full">Profil & Preferensi</div>
+      <label class="field full">Nama Tampilan<input name="display_name"></label>
+      <label class="field">NIM / NPM<input name="nim"></label>
+      <label class="field">Semester<input type="number" name="semester" min="1" max="14"></label>
+      <label class="field full">Universitas<input name="university"></label>
+      <label class="field full">Tema<select name="theme"><option value="light">Terang</option><option value="dark">Gelap</option></select></label>
+      <div class="field full"><span>Pengingat Bawaan Saat Tambah Tugas</span><div class="checkbox-row" id="defaultRemBoxes"></div></div>
+      <label class="checkbox-pill full"><input type="checkbox" name="browser_notif"> Aktifkan dukungan notifikasi browser</label>
+      <label class="checkbox-pill full"><input type="checkbox" name="email_notif"> Siapkan notifikasi email (untuk integrasi SMTP nanti)</label>
+      <label class="field full">Alamat Email (Opsional)<input type="email" name="email_address" placeholder="nama@email.com"></label>
+      <div class="full"><button class="btn btn-primary" type="submit">Simpan Pengaturan</button></div>
+    </form>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card-title">Notifikasi & Data</div>
+      <p class="subtitle">Uji izin notifikasi desktop browser agar pengingat tetap muncul saat tab terbuka di belakang.</p>
+      <button class="btn" id="testBrowserNotif">🔔 Aktifkan & Uji Notifikasi Browser</button>
+      <hr style="border:0;border-top:1px solid var(--border);width:100%;">
+      <p class="subtitle">Setelah selesai mencoba aplikasi, kamu dapat menghapus seluruh data contoh tanpa mengganggu data yang kamu buat sendiri.</p>
+      <button class="btn btn-danger" id="clearSamplesBtn">🗑 Hapus Semua Data Contoh</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="/js/controllers/settingsPage.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kalender — DeadlineOii</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<div id="app">
+  <div class="page-header">
+    <div><h1 id="calTitle">Kalender</h1><p class="subtitle">Jadwal kuliah, deadline, ujian, presentasi, dan pengingat.</p></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <button class="btn btn-sm" id="prevBtn">←</button>
+      <button class="btn btn-sm" id="todayBtn">Hari Ini</button>
+      <button class="btn btn-sm" id="nextBtn">→</button>
+      <button class="btn btn-primary btn-sm" id="addSchedBtn">+ Jadwal Kuliah</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-mode="month">Bulanan</button>
+    <button class="tab-btn" data-mode="week">Mingguan</button>
+    <button class="tab-btn" data-mode="day">Harian</button>
+  </div>
+  <div id="calBody"></div>
+</div>
+<script type="module" src="/js/controllers/calendarPage.js"></script>
+</body>
+</html>
