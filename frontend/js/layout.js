@@ -192,6 +192,10 @@ function bindNavigationFeedback() {
 export function initLayout(activeId) {
   applyTheme(localStorage.getItem('tenggatku_theme') || 'light');
   registerPwa();
+  window.addEventListener('deadlineoii:session-expired', () => {
+    showToast('Sesi login berakhir. Silakan masuk kembali.', 'warn');
+    setTimeout(() => window.location.reload(), 900);
+  }, { once: true });
   const root = document.getElementById('app');
   if (!getSession()?.access_token) {
     renderAuthGate(root);

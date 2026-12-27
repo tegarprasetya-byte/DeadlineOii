@@ -59,6 +59,19 @@ async function authRequest(path, body) {
   return data;
 }
 
+async function refreshSession() {
+  const current = getSession();
+  if (!current?.refresh_token) return null;
+  try {
+    const next = await authRequest('token?grant_type=refresh_token', { refresh_token: current.refresh_token });
+    saveSession(next);
+    return next;
+  } catch (_) {
+    saveSession(null);
+    return null;
+  }
+}
+
 export const auth = {
   signIn: async (email, password) => {
     const session = await authRequest('token?grant_type=password', { email, password });
@@ -74,16 +87,25 @@ export const auth = {
 };
 
 async function supabaseRequest(path, options = {}) {
+  const { _retried, ...fetchOptions } = options;
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    ...options,
+    ...fetchOptions,
     headers: {
       apikey: SUPABASE_KEY,
       Authorization: `Bearer ${getSession()?.access_token || SUPABASE_KEY}`,
       'Content-Type': 'application/json',
-      ...(options.headers || {}),
+      ...(fetchOptions.headers || {}),
     },
   });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && !_retried && getSession()?.refresh_token) {
+    const refreshed = await refreshSession();
+    if (refreshed?.access_token) return supabaseRequest(path, { ...fetchOptions, _retried: true });
+  }
+  if (res.status === 401) {
+    saveSession(null);
+    window.dispatchEvent(new CustomEvent('deadlineoii:session-expired'));
+  }
   if (!res.ok) throw new Error(data.message || data.error || `Supabase gagal (${res.status})`);
   return data;
 }
