@@ -70,7 +70,7 @@ async function load() {
     document.getElementById('detailRoot').innerHTML = `
       <div class="page-header">
         <div>
-          <a href="/tugas.html" class="subtitle">← Kembali ke Daftar Tugas</a>
+          <a href="/tugas" class="subtitle">← Kembali ke Daftar Tugas</a>
           <h1>${esc(task.title)}</h1>
           <div class="task-meta" style="margin-top:6px;">
             <span>${esc(task.course_name || 'Umum')}</span> •
@@ -164,7 +164,7 @@ async function load() {
     document.getElementById('delBtn').onclick = async () => {
       if (await window.appConfirm(`Hapus tugas "${task.title}"?`)) {
         await api.del(`/api/tasks/${task.id}`);
-        location.href = '/tugas.html';
+        location.href = '/tugas';
       }
     };
     document.getElementById('statusSelect').onchange = async (e) => {

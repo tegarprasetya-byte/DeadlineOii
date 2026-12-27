@@ -2,14 +2,14 @@ import { api, auth, enablePushNotifications, getSession } from './api.js';
 import { esc } from './controllers/appUtils.js';
 
 const NAV_ITEMS = [
-  { href: '/index.html', id: 'beranda', icon: '🏠', label: 'Beranda' },
-  { href: '/tugas.html', id: 'tugas', icon: '✅', label: 'Semua Tugas' },
-  { href: '/kalender.html', id: 'kalender', icon: '📅', label: 'Kalender' },
-  { href: '/mata-kuliah.html', id: 'matkul', icon: '📚', label: 'Mata Kuliah' },
-  { href: '/proyek.html', id: 'proyek', icon: '👥', label: 'Proyek Kelompok' },
-  { href: '/catatan.html', id: 'catatan', icon: '📝', label: 'Catatan & Berkas' },
-  { href: '/nilai.html', id: 'nilai', icon: '📊', label: 'Nilai' },
-  { href: '/pengaturan.html', id: 'pengaturan', icon: '⚙️', label: 'Pengaturan' },
+  { href: '/', id: 'beranda', icon: '🏠', label: 'Beranda' },
+  { href: '/tugas', id: 'tugas', icon: '✅', label: 'Semua Tugas' },
+  { href: '/kalender', id: 'kalender', icon: '📅', label: 'Kalender' },
+  { href: '/mata-kuliah', id: 'matkul', icon: '📚', label: 'Mata Kuliah' },
+  { href: '/proyek', id: 'proyek', icon: '👥', label: 'Proyek Kelompok' },
+  { href: '/catatan', id: 'catatan', icon: '📝', label: 'Catatan & Berkas' },
+  { href: '/nilai', id: 'nilai', icon: '📊', label: 'Nilai' },
+  { href: '/pengaturan', id: 'pengaturan', icon: '⚙️', label: 'Pengaturan' },
 ];
 
 export function showToast(msg, type = 'info') {
@@ -50,7 +50,7 @@ async function enableNotifications() {
       icon: '/icons/icon.svg',
       badge: '/icons/icon.svg',
       tag: 'deadlineoii-enabled',
-      data: { url: '/kalender.html' },
+      data: { url: '/kalender' },
     });
   }
   localStorage.setItem('deadlineoii_notifications', 'enabled');
@@ -106,10 +106,10 @@ function openSearchModal() {
       try {
         const res = await api.get(`/api/search?q=${encodeURIComponent(q)}`);
         const items = [
-          ...res.tasks.map((t) => `<a class="card" style="padding:10px;" href="/detail-tugas.html?id=${t.id}">✅ <strong>${esc(t.title)}</strong> <span class="subtitle">(Tugas)</span></a>`),
-          ...res.courses.map((c) => `<a class="card" style="padding:10px;" href="/detail-matkul.html?id=${c.id}">📚 <strong>${esc(c.name)}</strong> <span class="subtitle">(Mata Kuliah)</span></a>`),
-          ...res.notes.map((n) => `<a class="card" style="padding:10px;" href="/catatan.html">📝 <strong>${esc(n.title)}</strong> <span class="subtitle">(Catatan)</span></a>`),
-          ...res.projects.map((p) => `<a class="card" style="padding:10px;" href="/proyek.html">👥 <strong>${esc(p.title)}</strong> <span class="subtitle">(Proyek)</span></a>`),
+          ...res.tasks.map((t) => `<a class="card" style="padding:10px;" href="/detail-tugas?id=${t.id}">✅ <strong>${esc(t.title)}</strong> <span class="subtitle">(Tugas)</span></a>`),
+          ...res.courses.map((c) => `<a class="card" style="padding:10px;" href="/detail-matkul?id=${c.id}">📚 <strong>${esc(c.name)}</strong> <span class="subtitle">(Mata Kuliah)</span></a>`),
+          ...res.notes.map((n) => `<a class="card" style="padding:10px;" href="/catatan">📝 <strong>${esc(n.title)}</strong> <span class="subtitle">(Catatan)</span></a>`),
+          ...res.projects.map((p) => `<a class="card" style="padding:10px;" href="/proyek">👥 <strong>${esc(p.title)}</strong> <span class="subtitle">(Proyek)</span></a>`),
         ];
         box.innerHTML = items.length ? items.join('') : '<div class="empty-state">Tidak ada hasil cocok.</div>';
       } catch (err) {
@@ -150,7 +150,7 @@ function openNotifModal() {
             <div style="font-weight:700;margin-bottom:4px;">🔔 ${esc(n.title)} <span class="badge">${esc(n.label)}</span></div>
             <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">${esc(n.message)}</div>
             <div style="display:flex;gap:8px;">
-              <a class="btn btn-sm btn-primary" href="/detail-tugas.html?id=${n.task_id}">Buka Tugas</a>
+              <a class="btn btn-sm btn-primary" href="/detail-tugas?id=${n.task_id}">Buka Tugas</a>
               <button class="btn btn-sm" data-dismiss="${n.id}">Tandai Dibaca</button>
             </div>
           </div>`).join('') : '<div class="empty-state">Tidak ada pengingat yang jatuh tempo saat ini.</div>'}

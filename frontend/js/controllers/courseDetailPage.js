@@ -12,7 +12,7 @@ async function load() {
     document.getElementById('courseDetailRoot').innerHTML = `
       <div class="page-header">
         <div>
-          <a href="/mata-kuliah.html" class="subtitle">← Kembali ke Mata Kuliah</a>
+          <a href="/mata-kuliah" class="subtitle">← Kembali ke Mata Kuliah</a>
           <h1 style="display:flex;align-items:center;gap:10px;"><span style="width:14px;height:14px;border-radius:99px;background:${esc(course.color)};display:inline-block;"></span>${esc(course.name)}</h1>
           <div class="subtitle">${esc(course.lecturer || '-')} • Kelas ${esc(course.class_code || '-')} • ${esc(course.schedule_label || '-')} • ${esc(course.room || '-')}</div>
         </div>

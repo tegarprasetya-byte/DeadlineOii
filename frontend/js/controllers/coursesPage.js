@@ -44,7 +44,7 @@ async function load() {
   document.getElementById('courseGrid').innerHTML = courses.length
     ? courses.map((c) => `
       <div class="card" style="border-top:5px solid ${esc(c.color)};">
-        <a href="/detail-matkul.html?id=${c.id}" style="font-size:16px;font-weight:700;">${esc(c.name)}</a>
+        <a href="/detail-matkul?id=${c.id}" style="font-size:16px;font-weight:700;">${esc(c.name)}</a>
         <div class="subtitle" style="margin:6px 0;">${esc(c.lecturer || 'Dosen belum diisi')} • Kelas ${esc(c.class_code || '-')}</div>
         <div class="subtitle">🕒 ${esc(c.schedule_label || '-')} • 📍 ${esc(c.room || '-')}</div>
         <div class="task-meta" style="margin-top:10px;">
@@ -53,7 +53,7 @@ async function load() {
           <span class="badge">${c.grade_count} nilai</span>
         </div>
         <div style="display:flex;gap:6px;margin-top:12px;">
-          <a class="btn btn-sm btn-primary" href="/detail-matkul.html?id=${c.id}">Buka</a>
+          <a class="btn btn-sm btn-primary" href="/detail-matkul?id=${c.id}">Buka</a>
           <button class="btn btn-sm" data-edit='${esc(JSON.stringify(c))}'>Ubah</button>
           <button class="btn btn-sm btn-danger" data-del="${c.id}" data-name="${esc(c.name)}">Hapus</button>
         </div>

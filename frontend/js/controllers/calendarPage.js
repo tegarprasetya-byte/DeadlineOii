@@ -85,8 +85,8 @@ function renderCell(date, dim = false) {
       <div class="cal-day-number" style="font-size:12px;font-weight:700;">${holiday ? '🔴' : ''}${date.getDate()}</div>
       ${holiday ? `<div class="holiday-label">${esc(holiday)}</div>` : ''}
       ${scheds.map((s) => `<div class="cal-event" style="background:${esc(s.course_color)}" data-sched='${esc(JSON.stringify(s))}' data-date="${dateStr}">🏫 ${esc(s.start_time.slice(0,5))} ${esc(s.course_name)}</div>`).join('')}
-      ${tasks.map((t) => `<a class="cal-event" style="background:${esc(t.course_color)};border:1px solid #fff;" href="/detail-tugas.html?id=${t.id}">⏰ ${esc(t.title)}</a>`).join('')}
-      ${rems.map((r) => `<a class="cal-event reminder" href="/detail-tugas.html?id=${r.task_id}">🔔 ${esc(r.task_title)}</a>`).join('')}
+      ${tasks.map((t) => `<a class="cal-event" style="background:${esc(t.course_color)};border:1px solid #fff;" href="/detail-tugas?id=${t.id}">⏰ ${esc(t.title)}</a>`).join('')}
+      ${rems.map((r) => `<a class="cal-event reminder" href="/detail-tugas?id=${r.task_id}">🔔 ${esc(r.task_title)}</a>`).join('')}
     </div>`;
 }
 
@@ -103,7 +103,7 @@ function render() {
         ${monthHolidays.length ? monthHolidays.map(([date, name]) => `<div style="padding:5px 0;"><strong>${new Date(`${date}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })}</strong> — ${esc(name)}</div>`).join('') : '<div class="subtitle">Tidak ada tanggal merah tercatat.</div>'}
       </div>
       <div class="card"><div class="card-title">🔔 Peringatan Terdekat</div>
-        ${upcomingReminders.length ? upcomingReminders.map((r) => `<a href="/detail-tugas.html?id=${r.task_id}" style="display:block;padding:5px 0;"><strong>${esc(r.task_title)}</strong><div class="subtitle">${new Date(r.remind_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })} • ${esc(r.label || 'Pengingat')}</div></a>`).join('') : '<div class="subtitle">Belum ada peringatan terjadwal.</div>'}
+        ${upcomingReminders.length ? upcomingReminders.map((r) => `<a href="/detail-tugas?id=${r.task_id}" style="display:block;padding:5px 0;"><strong>${esc(r.task_title)}</strong><div class="subtitle">${new Date(r.remind_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })} • ${esc(r.label || 'Pengingat')}</div></a>`).join('') : '<div class="subtitle">Belum ada peringatan terjadwal.</div>'}
       </div>
     </div>`;
 
@@ -134,7 +134,7 @@ function render() {
     box.innerHTML = `
       <div class="grid grid-3">
         <div class="card"><div class="card-title">Jadwal Kuliah</div>${scheds.length ? scheds.map((s) => `<div style="margin-bottom:8px;padding:8px;border-left:4px solid ${esc(s.course_color)};background:var(--surface-2);border-radius:8px;"><strong>${esc(s.course_name)}</strong><div class="subtitle">${esc(s.start_time.slice(0,5))}-${esc(s.end_time.slice(0,5))} • ${esc(s.room || '-')}</div></div>`).join('') : '<div class="subtitle">Kosong.</div>'}</div>
-        <div class="card"><div class="card-title">Deadline / Ujian / Presentasi</div>${tasks.length ? tasks.map((t) => `<a class="card" style="padding:10px;display:block;margin-bottom:8px;" href="/detail-tugas.html?id=${t.id}"><strong>${esc(t.title)}</strong><div class="subtitle">${esc(formatDeadline(t.deadline))}</div></a>`).join('') : '<div class="subtitle">Tidak ada deadline.</div>'}</div>
+        <div class="card"><div class="card-title">Deadline / Ujian / Presentasi</div>${tasks.length ? tasks.map((t) => `<a class="card" style="padding:10px;display:block;margin-bottom:8px;" href="/detail-tugas?id=${t.id}"><strong>${esc(t.title)}</strong><div class="subtitle">${esc(formatDeadline(t.deadline))}</div></a>`).join('') : '<div class="subtitle">Tidak ada deadline.</div>'}</div>
         <div class="card"><div class="card-title">Jadwal Pengingat</div>${rems.length ? rems.map((r) => `<div style="padding:8px;border-bottom:1px solid var(--border);">🔔 <strong>${esc(r.task_title)}</strong><div class="subtitle">${esc(r.label)}</div></div>`).join('') : '<div class="subtitle">Tidak ada pengingat.</div>'}</div>
       </div>`;
   }

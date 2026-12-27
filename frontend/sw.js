@@ -1,17 +1,17 @@
 const CACHE_NAME = 'deadlineoii-static-v2';
 const APP_SHELL = [
   '/',
-  '/index.html',
+  '/',
   '/css/style.css',
   '/manifest.webmanifest',
   '/icons/icon.svg',
-  '/tugas.html',
-  '/kalender.html',
-  '/mata-kuliah.html',
-  '/proyek.html',
-  '/catatan.html',
-  '/nilai.html',
-  '/pengaturan.html',
+  '/tugas',
+  '/kalender',
+  '/mata-kuliah',
+  '/proyek',
+  '/catatan',
+  '/nilai',
+  '/pengaturan',
 ];
 
 self.addEventListener('install', (event) => {
@@ -48,14 +48,14 @@ self.addEventListener('push', (event) => {
     icon: '/icons/icon.svg',
     badge: '/icons/icon.svg',
     tag: payload.tag || 'deadlineoii-reminder',
-    data: { url: payload.url || '/kalender.html' },
+    data: { url: payload.url || '/kalender' },
     vibrate: [200, 100, 200],
   }));
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || '/kalender.html', self.location.origin).href;
+  const target = new URL(event.notification.data?.url || '/kalender', self.location.origin).href;
   event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
     const current = list.find((client) => client.url.startsWith(self.location.origin));
     return current ? current.focus().then(() => current.navigate(target)) : clients.openWindow(target);

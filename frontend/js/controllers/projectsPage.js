@@ -62,7 +62,7 @@ function openMemberModal(projectId) {
 async function load() {
   const { projects, waitingTasks } = await api.get('/api/projects');
   document.getElementById('waitingList').innerHTML = waitingTasks.length
-    ? waitingTasks.map((t) => `<a class="card" style="padding:12px;" href="/detail-tugas.html?id=${t.id}"><strong>${esc(t.title)}</strong> <div class="subtitle">${esc(t.course_name || 'Umum')} • ${esc(formatDeadline(t.deadline))}</div> ${statusBadge(t.status)}</a>`).join('')
+    ? waitingTasks.map((t) => `<a class="card" style="padding:12px;" href="/detail-tugas?id=${t.id}"><strong>${esc(t.title)}</strong> <div class="subtitle">${esc(t.course_name || 'Umum')} • ${esc(formatDeadline(t.deadline))}</div> ${statusBadge(t.status)}</a>`).join('')
     : '<div class="empty-state">Tidak ada tugas kelompok yang menunggu kontribusi atau mendekati tenggat.</div>';
 
   document.getElementById('projectList').innerHTML = projects.length

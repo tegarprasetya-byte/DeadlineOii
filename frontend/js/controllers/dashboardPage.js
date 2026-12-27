@@ -33,7 +33,7 @@ async function load() {
       : '<div class="empty-state">Belum ada tugas aktif. Klik "+ Tugas" untuk mulai mencatat.</div>';
 
     document.getElementById('notStartedList').innerHTML = data.notStartedTasks.length
-      ? data.notStartedTasks.map((t) => `<a class="card" style="padding:10px;" href="/detail-tugas.html?id=${t.id}"><strong>${esc(t.title)}</strong><div class="subtitle">${esc(t.course_name || 'Umum')}</div></a>`).join('')
+      ? data.notStartedTasks.map((t) => `<a class="card" style="padding:10px;" href="/detail-tugas?id=${t.id}"><strong>${esc(t.title)}</strong><div class="subtitle">${esc(t.course_name || 'Umum')}</div></a>`).join('')
       : '<div class="empty-state">Semua tugas sudah mulai dikerjakan.</div>';
 
     document.querySelectorAll('[data-status-select]').forEach((sel) => {

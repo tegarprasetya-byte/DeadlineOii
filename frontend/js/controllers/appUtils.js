@@ -70,7 +70,7 @@ export function renderTaskCard(task, { showActions = true } = {}) {
   return `
     <div class="${cls}" style="border-left-color:${esc(borderColor)}" data-task-id="${task.id}">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-        <a href="/detail-tugas.html?id=${task.id}" style="font-weight:700;font-size:15px;">${esc(task.title)}</a>
+        <a href="/detail-tugas?id=${task.id}" style="font-weight:700;font-size:15px;">${esc(task.title)}</a>
         ${priorityBadge(task.priority)}
       </div>
       <div class="task-meta">
@@ -94,7 +94,7 @@ export function renderTaskCard(task, { showActions = true } = {}) {
           <select class="btn-sm" style="width:auto;" data-status-select="${task.id}">
             ${Object.entries(STATUS_LABELS).map(([k, v]) => `<option value="${k}" ${task.status === k ? 'selected' : ''}>${v}</option>`).join('')}
           </select>
-          <a class="btn btn-sm" href="/detail-tugas.html?id=${task.id}">Detail</a>
+          <a class="btn btn-sm" href="/detail-tugas?id=${task.id}">Detail</a>
         </div>` : ''}
     </div>
   `;

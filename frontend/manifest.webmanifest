@@ -2,7 +2,7 @@
   "name": "DeadlineOii",
   "short_name": "DeadlineOii",
   "description": "Pengingat tugas dan deadline kuliah",
-  "start_url": "/index.html",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f8fafc",
