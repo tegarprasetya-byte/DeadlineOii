@@ -1,4 +1,4 @@
-const CACHE_NAME = 'deadlineoii-static-v3';
+const CACHE_NAME = 'deadlineoii-static-v4';
 const APP_SHELL = [
   '/',
   '/',
