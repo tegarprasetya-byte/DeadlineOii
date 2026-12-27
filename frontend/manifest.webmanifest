@@ -1,0 +1,19 @@
+{
+  "name": "DeadlineOii",
+  "short_name": "DeadlineOii",
+  "description": "Pengingat tugas dan deadline kuliah",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "lang": "id-ID",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

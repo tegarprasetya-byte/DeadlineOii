@@ -1,4 +1,4 @@
-import { api } from '../api.js';
+import { api } from '../api.js?v=20261227-calendar';
 import { initLayout } from '../layout.js';
 import { DAY_NAMES, esc, formatDeadline } from './appUtils.js';
 
@@ -7,6 +7,26 @@ initLayout('kalender');
 let mode = 'month';
 let cursor = new Date();
 let calData = { schedules: [], tasks: [], reminders: [] };
+
+// Hari libur nasional Indonesia yang dipakai sebagai penanda tanggal merah.
+const HOLIDAYS = {
+  '2026-01-01': 'Tahun Baru Masehi',
+  '2026-01-16': 'Isra Mikraj Nabi Muhammad SAW',
+  '2026-02-17': 'Tahun Baru Imlek',
+  '2026-03-19': 'Hari Suci Nyepi',
+  '2026-03-20': 'Idulfitri',
+  '2026-03-21': 'Idulfitri',
+  '2026-04-03': 'Wafat Yesus Kristus',
+  '2026-05-01': 'Hari Buruh Internasional',
+  '2026-05-14': 'Kenaikan Yesus Kristus',
+  '2026-05-27': 'Iduladha',
+  '2026-05-31': 'Hari Raya Waisak',
+  '2026-06-01': 'Hari Lahir Pancasila',
+  '2026-06-16': 'Tahun Baru Islam',
+  '2026-08-17': 'Hari Kemerdekaan RI',
+  '2026-08-25': 'Maulid Nabi Muhammad SAW',
+  '2026-12-25': 'Hari Natal',
+};
 
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const toPgDay = (d) => (d.getDay() === 0 ? 7 : d.getDay());
@@ -59,9 +79,11 @@ function renderCell(date, dim = false) {
   const { scheds, tasks, rems } = eventsForDate(date);
   const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   const isToday = sameDay(date, new Date());
+  const holiday = HOLIDAYS[dateStr];
   return `
-    <div class="cal-cell ${isToday ? 'today' : ''} ${dim ? 'other-month' : ''}">
-      <div style="font-size:12px;font-weight:700;">${date.getDate()}</div>
+    <div class="cal-cell ${isToday ? 'today' : ''} ${holiday ? 'holiday' : ''} ${dim ? 'other-month' : ''}">
+      <div class="cal-day-number" style="font-size:12px;font-weight:700;">${holiday ? '🔴' : ''}${date.getDate()}</div>
+      ${holiday ? `<div class="holiday-label">${esc(holiday)}</div>` : ''}
       ${scheds.map((s) => `<div class="cal-event" style="background:${esc(s.course_color)}" data-sched='${esc(JSON.stringify(s))}' data-date="${dateStr}">🏫 ${esc(s.start_time.slice(0,5))} ${esc(s.course_name)}</div>`).join('')}
       ${tasks.map((t) => `<a class="cal-event" style="background:${esc(t.course_color)};border:1px solid #fff;" href="/detail-tugas.html?id=${t.id}">⏰ ${esc(t.title)}</a>`).join('')}
       ${rems.map((r) => `<a class="cal-event reminder" href="/detail-tugas.html?id=${r.task_id}">🔔 ${esc(r.task_title)}</a>`).join('')}
@@ -72,6 +94,18 @@ function render() {
   const label = document.getElementById('calTitle');
   const box = document.getElementById('calBody');
   const heads = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((h) => `<div class="cal-head">${h}</div>`).join('');
+  const monthPrefix = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`;
+  const monthHolidays = Object.entries(HOLIDAYS).filter(([date]) => date.startsWith(monthPrefix));
+  const upcomingReminders = calData.reminders.filter((r) => new Date(r.remind_at) >= new Date()).slice(0, 4);
+  document.getElementById('calendarInfo').innerHTML = `
+    <div class="calendar-info">
+      <div class="card"><div class="card-title">🔴 Tanggal Merah Bulan Ini</div>
+        ${monthHolidays.length ? monthHolidays.map(([date, name]) => `<div style="padding:5px 0;"><strong>${new Date(`${date}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })}</strong> — ${esc(name)}</div>`).join('') : '<div class="subtitle">Tidak ada tanggal merah tercatat.</div>'}
+      </div>
+      <div class="card"><div class="card-title">🔔 Peringatan Terdekat</div>
+        ${upcomingReminders.length ? upcomingReminders.map((r) => `<a href="/detail-tugas.html?id=${r.task_id}" style="display:block;padding:5px 0;"><strong>${esc(r.task_title)}</strong><div class="subtitle">${new Date(r.remind_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })} • ${esc(r.label || 'Pengingat')}</div></a>`).join('') : '<div class="subtitle">Belum ada peringatan terjadwal.</div>'}
+      </div>
+    </div>`;
 
   if (mode === 'month') {
     label.textContent = cursor.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });

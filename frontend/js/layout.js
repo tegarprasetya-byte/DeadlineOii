@@ -1,4 +1,4 @@
-import { api } from './api.js';
+import { api, auth, enablePushNotifications, getSession } from './api.js';
 import { esc } from './controllers/appUtils.js';
 
 const NAV_ITEMS = [
@@ -26,6 +26,36 @@ export function showToast(msg, type = 'info') {
   setTimeout(() => t.remove(), type === 'warn' ? 5500 : 3200);
 }
 window.showToast = showToast;
+
+async function registerPwa() {
+  if (!('serviceWorker' in navigator)) return null;
+  try { return await navigator.serviceWorker.register('/sw.js'); } catch (_) { return null; }
+}
+
+async function enableNotifications() {
+  if (!('Notification' in window)) {
+    showToast('Browser ini belum mendukung notifikasi.', 'error');
+    return;
+  }
+  const permission = await Notification.requestPermission();
+  if (permission !== 'granted') {
+    showToast('Izin notifikasi belum diberikan.', 'warn');
+    return;
+  }
+  const registration = await registerPwa();
+  if (registration) {
+    try { await enablePushNotifications(registration); } catch (error) { showToast(error.message, 'warn'); }
+    await registration.showNotification('DeadlineOii aktif', {
+      body: 'Notifikasi pengingat tugas sudah diaktifkan.',
+      icon: '/icons/icon.svg',
+      badge: '/icons/icon.svg',
+      tag: 'deadlineoii-enabled',
+      data: { url: '/kalender.html' },
+    });
+  }
+  localStorage.setItem('deadlineoii_notifications', 'enabled');
+  document.getElementById('notificationEnableBtn')?.remove();
+}
 
 export function appConfirm(message) {
   return new Promise((resolve) => {
@@ -139,7 +169,12 @@ function openNotifModal() {
 
 export function initLayout(activeId) {
   applyTheme(localStorage.getItem('tenggatku_theme') || 'light');
+  registerPwa();
   const root = document.getElementById('app');
+  if (!getSession()?.access_token) {
+    renderAuthGate(root);
+    return false;
+  }
   const pageContent = root.innerHTML;
 
   root.innerHTML = `
@@ -155,6 +190,7 @@ export function initLayout(activeId) {
             <button class="btn btn-sm" id="searchBtn">🔍 Cari... <span class="subtitle">(Ctrl+K)</span></button>
           </div>
           <div class="topbar-right">
+            ${('Notification' in window && Notification.permission !== 'granted') ? '<button class="btn btn-sm" id="notificationEnableBtn" title="Aktifkan notifikasi">🔔 Aktifkan</button>' : ''}
             <button class="btn btn-sm icon-btn" id="notifBtn" title="Notifikasi Pengingat">🔔<span class="badge-dot" id="notifCount" style="display:none;">0</span></button>
             <button class="btn btn-sm" id="themeBtn" title="Ubah Tema">🌓</button>
           </div>
@@ -166,6 +202,7 @@ export function initLayout(activeId) {
   document.getElementById('menuBtn').onclick = () => document.getElementById('sidebar').classList.toggle('open');
   document.getElementById('searchBtn').onclick = openSearchModal;
   document.getElementById('notifBtn').onclick = openNotifModal;
+  document.getElementById('notificationEnableBtn')?.addEventListener('click', enableNotifications);
   document.getElementById('themeBtn').onclick = () => {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     applyTheme(next);
@@ -179,4 +216,56 @@ export function initLayout(activeId) {
 
   pollReminders();
   setInterval(pollReminders, 30000);
+  return true;
+}
+
+function renderAuthGate(root) {
+  root.innerHTML = `
+    <div class="modal-backdrop" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);">
+      <form id="authForm" class="modal" style="max-width:420px;width:calc(100% - 32px);">
+        <div class="modal-head"><h2 id="authTitle">Masuk ke DeadlineOii</h2></div>
+        <p class="subtitle" id="authHint">Data tugasmu hanya bisa dibuka setelah login.</p>
+        <label class="field full">Email<input name="email" type="email" required autocomplete="email" placeholder="nama@email.com"></label>
+        <label class="field full">Password<input name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter"></label>
+        <div class="modal-foot full" style="justify-content:space-between;">
+          <button type="button" class="btn" id="authToggle">Buat akun</button>
+          <button type="submit" class="btn btn-primary" id="authSubmit">Masuk</button>
+        </div>
+        <div id="authMessage" class="subtitle" style="margin-top:12px;"></div>
+      </form>
+    </div>`;
+  let register = false;
+  const form = root.querySelector('#authForm');
+  const title = root.querySelector('#authTitle');
+  const hint = root.querySelector('#authHint');
+  const toggle = root.querySelector('#authToggle');
+  const submit = root.querySelector('#authSubmit');
+  const message = root.querySelector('#authMessage');
+  toggle.onclick = () => {
+    register = !register;
+    title.textContent = register ? 'Buat akun DeadlineOii' : 'Masuk ke DeadlineOii';
+    hint.textContent = register ? 'Gunakan email dan password untuk menyimpan tugas secara aman.' : 'Data tugasmu hanya bisa dibuka setelah login.';
+    toggle.textContent = register ? 'Sudah punya akun' : 'Buat akun';
+    submit.textContent = register ? 'Daftar' : 'Masuk';
+  };
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    submit.disabled = true;
+    message.textContent = 'Memproses...';
+    try {
+      const result = register
+        ? await auth.signUp(data.get('email'), data.get('password'))
+        : await auth.signIn(data.get('email'), data.get('password'));
+      if (!result.access_token) {
+        message.textContent = 'Akun dibuat. Cek email untuk verifikasi, lalu masuk kembali.';
+        return;
+      }
+      window.location.reload();
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  };
 }

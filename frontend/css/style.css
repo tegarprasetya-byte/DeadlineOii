@@ -208,6 +208,12 @@ label.field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; 
   border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 4px;
 }
 .cal-cell.today { border: 2px solid var(--primary); }
+.cal-cell.holiday { background: rgba(225, 29, 72, .08); }
+.cal-cell.holiday .cal-day-number { color: #e11d48; }
+.cal-day-number { display: flex; align-items: center; gap: 4px; }
+.holiday-label { color: #e11d48; font-size: 10px; font-weight: 700; line-height: 1.2; margin-top: 2px; }
+.calendar-info { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 700px) { .calendar-info { grid-template-columns: 1fr; } }
 .cal-cell.other-month { opacity: 0.45; }
 .cal-event {
   font-size: 11px; padding: 3px 6px; border-radius: 6px; color: #fff;
