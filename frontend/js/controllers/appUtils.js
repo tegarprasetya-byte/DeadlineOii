@@ -154,11 +154,6 @@ export async function openTaskModal(initial = {}, onSaved) {
             ${Object.entries(PRIORITY_LABELS).map(([k, v]) => `<option value="${k}" ${(initial.priority || 'sedang') === k ? 'selected' : ''}>${v}</option>`).join('')}
           </select>
         </label>
-        <label class="field">Status
-          <select name="status">
-            ${Object.entries(STATUS_LABELS).map(([k, v]) => `<option value="${k}" ${(initial.status || 'belum_mulai') === k ? 'selected' : ''}>${v}</option>`).join('')}
-          </select>
-        </label>
         <label class="field full">Kaitkan Proyek Kelompok (Opsional)
           <select name="project_id">
             <option value="">Bukan bagian proyek tertentu</option>
@@ -227,7 +222,6 @@ export async function openTaskModal(initial = {}, onSaved) {
       task_type: fd.get('task_type'),
       deadline: new Date(fd.get('deadline')).toISOString(),
       priority: fd.get('priority'),
-      status: fd.get('status'),
       description: fd.get('description'),
       attachment_url: fd.get('attachment_url'),
       attachment_label: fd.get('attachment_label'),
