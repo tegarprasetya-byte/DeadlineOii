@@ -216,3 +216,24 @@ DROP POLICY IF EXISTS "Users can update own savings goals" ON savings_goals;
 CREATE POLICY "Users can update own savings goals" ON savings_goals FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 DROP POLICY IF EXISTS "Users can delete own savings goals" ON savings_goals;
 CREATE POLICY "Users can delete own savings goals" ON savings_goals FOR DELETE TO authenticated USING (auth.uid() = user_id);
+
+
+DO $$
+DECLARE
+  table_name TEXT;
+BEGIN
+  FOREACH table_name IN ARRAY ARRAY[
+    'courses','schedules','schedule_notes','projects','project_members',
+    'tasks','task_reminders','subtasks','task_equipments','task_history'
+  ] LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', table_name);
+    EXECUTE format('DROP POLICY IF EXISTS "Public can read academic data" ON public.%I', table_name);
+    EXECUTE format('CREATE POLICY "Public can read academic data" ON public.%I FOR SELECT TO anon, authenticated USING (true)', table_name);
+    EXECUTE format('DROP POLICY IF EXISTS "Authenticated users can insert academic data" ON public.%I', table_name);
+    EXECUTE format('CREATE POLICY "Authenticated users can insert academic data" ON public.%I FOR INSERT TO authenticated WITH CHECK (true)', table_name);
+    EXECUTE format('DROP POLICY IF EXISTS "Authenticated users can update academic data" ON public.%I', table_name);
+    EXECUTE format('CREATE POLICY "Authenticated users can update academic data" ON public.%I FOR UPDATE TO authenticated USING (true) WITH CHECK (true)', table_name);
+    EXECUTE format('DROP POLICY IF EXISTS "Authenticated users can delete academic data" ON public.%I', table_name);
+    EXECUTE format('CREATE POLICY "Authenticated users can delete academic data" ON public.%I FOR DELETE TO authenticated USING (true)', table_name);
+  END LOOP;
+END $$;
