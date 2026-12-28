@@ -149,9 +149,6 @@ export async function openTaskModal(initial = {}, onSaved) {
         <label class="field">Tanggal & Jam Deadline *
           <input type="datetime-local" name="deadline" required value="${toDatetimeLocalValue(initial.deadline)}">
         </label>
-        <label class="field">Perkiraan Waktu (menit)
-          <input type="number" name="estimated_minutes" min="5" value="${initial.estimated_minutes || 60}">
-        </label>
         <label class="field">Prioritas
           <select name="priority">
             ${Object.entries(PRIORITY_LABELS).map(([k, v]) => `<option value="${k}" ${(initial.priority || 'sedang') === k ? 'selected' : ''}>${v}</option>`).join('')}
@@ -229,7 +226,6 @@ export async function openTaskModal(initial = {}, onSaved) {
       project_id: fd.get('project_id') || null,
       task_type: fd.get('task_type'),
       deadline: new Date(fd.get('deadline')).toISOString(),
-      estimated_minutes: Number(fd.get('estimated_minutes')) || 60,
       priority: fd.get('priority'),
       status: fd.get('status'),
       description: fd.get('description'),
