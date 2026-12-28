@@ -2,7 +2,7 @@ import { api } from '../api.js';
 import { initLayout } from '../layout.js';
 import { esc } from './appUtils.js';
 
-initLayout('keuangan');
+if (initLayout('keuangan')) {
 
 const CATEGORIES = ['Makan & Minum', 'Transportasi', 'Kuliah', 'Pulsa & Internet', 'Tagihan', 'Hiburan', 'Belanja', 'Kesehatan', 'Pemasukan', 'Lainnya'];
 const TYPE_LABELS = { income: 'Pemasukan', expense: 'Pengeluaran' };
@@ -128,3 +128,5 @@ document.getElementById('financeMonth').value = monthValue();
 document.getElementById('financeMonth').onchange = load;
 document.getElementById('addFinanceBtn').onclick = () => openFinanceModal({}, load);
 load();
+
+}
