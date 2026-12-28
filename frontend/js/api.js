@@ -245,6 +245,36 @@ async function taskRequest(method, path, body) {
   return null;
 }
 
+async function savingsRequest(method, path, body) {
+  const parsed = new URL(path, window.location.origin);
+  const parts = parsed.pathname.split('/').filter(Boolean);
+  const id = parts[2];
+  if (method === 'GET' && !id) return supabaseRequest('savings_goals?select=*&order=created_at.desc');
+  if (method === 'POST') {
+    const payload = {
+      name: String(body.name || '').trim(),
+      target_amount: Number(body.target_amount),
+      saved_amount: Number(body.saved_amount || 0),
+      target_date: body.target_date || null,
+      note: String(body.note || '').trim(),
+    };
+    if (!payload.name || !Number.isFinite(payload.target_amount) || payload.target_amount <= 0) throw new Error('Nama target dan nominal target wajib diisi.');
+    if (payload.saved_amount < 0 || payload.saved_amount > payload.target_amount) throw new Error('Nominal terkumpul tidak valid.');
+    return (await supabaseRequest('savings_goals', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(payload) }))[0];
+  }
+  if (method === 'PUT' && id) {
+    const payload = { ...body, target_amount: Number(body.target_amount), saved_amount: Number(body.saved_amount), updated_at: new Date().toISOString() };
+    const rows = await supabaseRequest(`savings_goals?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(payload) });
+    if (!rows.length) throw new Error('Target tabungan tidak ditemukan.');
+    return rows[0];
+  }
+  if (method === 'DELETE' && id) {
+    await supabaseRequest(`savings_goals?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+    return { message: 'Target tabungan dihapus.' };
+  }
+  return null;
+}
+
 async function financeRequest(method, path, body) {
   const parsed = new URL(path, window.location.origin);
   const parts = parsed.pathname.split('/').filter(Boolean);
@@ -282,6 +312,11 @@ async function financeRequest(method, path, body) {
 }
 
 async function request(method, path, body) {
+  if (method !== 'GET' && !getSession()?.access_token) throw new Error('Silakan login untuk mengubah data.');
+  if (path.startsWith('/api/savings')) {
+    const direct = await savingsRequest(method, path, body);
+    if (direct !== null) return direct;
+  }
   if (path.startsWith('/api/finance')) {
     const direct = await financeRequest(method, path, body);
     if (direct !== null) return direct;
@@ -363,9 +398,12 @@ async function request(method, path, body) {
     const query = new URL(path, window.location.origin).searchParams.get('q') || '';
     if (!query) return { tasks: [], courses: [], notes: [], projects: [] };
     const encoded = encodeURIComponent(`*${query}*`);
-    const [tasks, courses, notes, projects] = await Promise.all([
+    const [tasks, courses] = await Promise.all([
       supabaseRequest(`tasks?select=id,title,deadline,status,priority&or=(title.ilike.${encoded},description.ilike.${encoded},notes.ilike.${encoded})&order=deadline.asc&limit=8`),
       supabaseRequest(`courses?select=id,name,lecturer,class_code,color&or=(name.ilike.${encoded},lecturer.ilike.${encoded})&limit=6`),
+    ]);
+    if (!getSession()?.access_token) return { tasks, courses, notes: [], projects: [] };
+    const [notes, projects] = await Promise.all([
       supabaseRequest(`notes?select=id,title,category,course_id&or=(title.ilike.${encoded},content.ilike.${encoded},description.ilike.${encoded})&limit=6`),
       supabaseRequest(`projects?select=id,title,description&or=(title.ilike.${encoded},description.ilike.${encoded})&limit=6`),
     ]);
