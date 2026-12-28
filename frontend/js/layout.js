@@ -1,6 +1,7 @@
 import { api, auth, enablePushNotifications, getSession } from './api.js';
 import { esc } from './controllers/appUtils.js';
 
+const PUBLIC_PAGE_IDS = new Set(['beranda', 'tugas', 'kalender', 'matkul']);
 const NAV_ITEMS = [
   { href: '/', id: 'beranda', icon: '🏠', label: 'Beranda' },
   { href: '/tugas', id: 'tugas', icon: '✅', label: 'Semua Tugas' },
@@ -9,6 +10,7 @@ const NAV_ITEMS = [
   { href: '/proyek', id: 'proyek', icon: '👥', label: 'Proyek Kelompok' },
   { href: '/catatan', id: 'catatan', icon: '📝', label: 'Catatan & Berkas' },
   { href: '/keuangan', id: 'keuangan', icon: '💸', label: 'Keuangan' },
+  { href: '/tabungan', id: 'tabungan', icon: '🎯', label: 'Tabungan' },
   { href: '/nilai', id: 'nilai', icon: '📊', label: 'Nilai' },
   { href: '/pengaturan', id: 'pengaturan', icon: '⚙️', label: 'Pengaturan' },
 ];
@@ -198,6 +200,24 @@ function bindNavigationFeedback() {
   }
 }
 
+
+function lockPublicAcademicPage() {
+  document.body.classList.add('public-readonly');
+  const banner = document.createElement('div');
+  banner.className = 'card';
+  banner.style.cssText = 'margin:0 0 16px;padding:10px 14px;border-left:4px solid var(--primary);';
+  banner.innerHTML = '👀 <strong>Mode lihat publik</strong><span class="subtitle"> Data akademik dapat dilihat tanpa login. Login diperlukan untuk mengubah data dan membuka Keuangan/Tabungan.</span>';
+  document.querySelector('main.content')?.prepend(banner);
+  document.querySelectorAll('.btn-primary, .btn-danger, [data-status-select], [data-edit], [data-delete]').forEach((element) => {
+    if (element.tagName === 'A' && element.classList.contains('btn-primary')) element.remove();
+    else element.remove();
+  });
+  document.querySelectorAll('button').forEach((button) => {
+    const label = button.textContent.trim().toLowerCase();
+    if (/tambah|buat|ubah|hapus|simpan|selesai|mulai|status/.test(label)) button.remove();
+  });
+}
+
 export function initLayout(activeId) {
   applyTheme(localStorage.getItem('tenggatku_theme') || 'light');
   registerPwa();
@@ -206,7 +226,9 @@ export function initLayout(activeId) {
     setTimeout(() => window.location.reload(), 900);
   }, { once: true });
   const root = document.getElementById('app');
-  if (!getSession()?.access_token) {
+  const authenticated = Boolean(getSession()?.access_token);
+  const publicPage = PUBLIC_PAGE_IDS.has(activeId);
+  if (!authenticated && !publicPage) {
     renderAuthGate(root);
     document.body.classList.add('app-ready');
     return false;
@@ -217,7 +239,7 @@ export function initLayout(activeId) {
     <div class="app-shell">
       <aside class="sidebar" id="sidebar">
         <a class="brand" href="/" aria-label="DeadlineOii - Beranda"><span class="brand-mark">⏱</span><span class="brand-name">DeadlineOii</span></a>
-        ${NAV_ITEMS.map((i) => `<a class="nav-link ${i.id === activeId ? 'active' : ''}" href="${i.href}">${i.icon} <span>${i.label}</span></a>`).join('')}
+        ${NAV_ITEMS.filter((i) => authenticated || PUBLIC_PAGE_IDS.has(i.id)).map((i) => `<a class="nav-link ${i.id === activeId ? 'active' : ''}" href="${i.href}">${i.icon} <span>${i.label}</span></a>`).join('')}
       </aside>
       <div class="main-area">
         <header class="topbar">
@@ -235,6 +257,7 @@ export function initLayout(activeId) {
       </div>
     </div>`;
 
+  if (!authenticated && publicPage) lockPublicAcademicPage();
   document.getElementById('menuBtn').onclick = () => document.getElementById('sidebar').classList.toggle('open');
   document.getElementById('searchBtn').onclick = openSearchModal;
   document.getElementById('notifBtn').onclick = openNotifModal;
@@ -251,8 +274,10 @@ export function initLayout(activeId) {
     }
   });
 
-  pollReminders();
-  setInterval(pollReminders, 30000);
+  if (authenticated) {
+    pollReminders();
+    setInterval(pollReminders, 30000);
+  }
   document.body.classList.add('app-ready');
   return true;
 }
