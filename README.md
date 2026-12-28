@@ -24,6 +24,7 @@ Aplikasi ini dikembangkan dengan frontend vanilla JavaScript, Supabase sebagai b
 - Manajemen mata kuliah, dosen, kelas, ruang, dan warna penanda.
 - Pengelolaan proyek kelompok dan progres anggota.
 - Catatan kuliah, instruksi dosen, perubahan deadline, tautan, dan berkas.
+- Keuangan pribadi: pencatatan pemasukan/pengeluaran, kategori, saldo bersih, dan filter bulanan.
 - Pencatatan nilai serta perhitungan nilai akhir berdasarkan bobot komponen.
 - Pencarian global untuk tugas, mata kuliah, catatan, dan proyek.
 - Tema terang dan gelap.
@@ -49,7 +50,7 @@ DeadlineOii/
 │   ├── css/style.css         # Sistem tampilan dan responsive layout
 │   ├── js/api.js             # Auth dan akses data Supabase
 │   ├── js/layout.js          # Layout utama, navigasi, tema, dan notifikasi
-│   ├── js/controllers/       # Controller untuk setiap halaman
+│   ├── js/controllers/       # Controller untuk setiap halaman (termasuk keuangan)
 │   ├── sw.js                 # Service Worker PWA dan push notification
 │   ├── manifest.webmanifest  # Konfigurasi instalasi PWA
 │   └── _redirects            # Routing Cloudflare Pages
