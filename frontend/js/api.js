@@ -245,7 +245,48 @@ async function taskRequest(method, path, body) {
   return null;
 }
 
+async function financeRequest(method, path, body) {
+  const parsed = new URL(path, window.location.origin);
+  const parts = parsed.pathname.split('/').filter(Boolean);
+  const id = parts[2];
+  const month = parsed.searchParams.get('month') || new Date().toISOString().slice(0, 7);
+  const [year, monthNumber] = month.split('-').map(Number);
+  const from = `${month}-01`;
+  const next = new Date(Date.UTC(year, monthNumber, 1)).toISOString().slice(0, 10);
+
+  if (method === 'GET' && !id) {
+    return supabaseRequest(`finance_transactions?select=*&transaction_date=gte.${from}&transaction_date=lt.${next}&order=transaction_date.desc,created_at.desc`);
+  }
+  if (method === 'POST') {
+    const payload = {
+      transaction_type: body.transaction_type,
+      amount: Number(body.amount),
+      category: body.category || 'Lainnya',
+      description: String(body.description || '').trim(),
+      transaction_date: body.transaction_date || new Date().toISOString().slice(0, 10),
+    };
+    if (!payload.description || !Number.isFinite(payload.amount) || payload.amount <= 0) throw new Error('Jumlah dan keterangan transaksi wajib diisi.');
+    return (await supabaseRequest('finance_transactions', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(payload) }))[0];
+  }
+  if (method === 'PUT' && id) {
+    const payload = { ...body, amount: Number(body.amount), updated_at: new Date().toISOString() };
+    const rows = await supabaseRequest(`finance_transactions?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(payload) });
+    if (!rows.length) throw new Error('Transaksi tidak ditemukan.');
+    return rows[0];
+  }
+  if (method === 'DELETE' && id) {
+    await supabaseRequest(`finance_transactions?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+    return { message: 'Transaksi dihapus.' };
+  }
+  return null;
+}
+
 async function request(method, path, body) {
+  if (path.startsWith('/api/finance')) {
+    const direct = await financeRequest(method, path, body);
+    if (direct !== null) return direct;
+  }
+
   if (path.startsWith('/api/tasks')) {
     const direct = await taskRequest(method, path, body);
     if (direct !== null) return direct;

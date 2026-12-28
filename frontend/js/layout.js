@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { href: '/mata-kuliah', id: 'matkul', icon: '📚', label: 'Mata Kuliah' },
   { href: '/proyek', id: 'proyek', icon: '👥', label: 'Proyek Kelompok' },
   { href: '/catatan', id: 'catatan', icon: '📝', label: 'Catatan & Berkas' },
+  { href: '/keuangan', id: 'keuangan', icon: '💸', label: 'Keuangan' },
   { href: '/nilai', id: 'nilai', icon: '📊', label: 'Nilai' },
   { href: '/pengaturan', id: 'pengaturan', icon: '⚙️', label: 'Pengaturan' },
 ];
