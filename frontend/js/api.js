@@ -263,7 +263,7 @@ async function financeRequest(method, path, body) {
       amount: Number(body.amount),
       category: body.category || 'Lainnya',
       description: String(body.description || '').trim(),
-      transaction_date: body.transaction_date || todayValue(),
+      transaction_date: body.transaction_date || new Date().toISOString().slice(0, 10),
     };
     if (!payload.description || !Number.isFinite(payload.amount) || payload.amount <= 0) throw new Error('Jumlah dan keterangan transaksi wajib diisi.');
     return (await supabaseRequest('finance_transactions', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(payload) }))[0];
