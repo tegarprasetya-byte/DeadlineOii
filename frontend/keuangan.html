@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4f46e5"><link rel="icon" href="/icons/deadlineoii-icon.webp" type="image/webp"><link rel="manifest" href="/manifest.webmanifest"><title>Keuangan — DeadlineOii</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<div id="app">
+  <div class="page-header">
+    <div><h1>Keuangan Pribadi</h1><p class="subtitle">Catat pemasukan dan pengeluaran supaya uang bulanan lebih terkontrol.</p></div>
+    <button class="btn btn-primary" id="addFinanceBtn">+ Catat Transaksi</button>
+  </div>
+  <div class="filter-bar">
+    <label class="field" style="min-width:180px;">Bulan<input id="financeMonth" type="month"></label>
+  </div>
+  <div class="grid grid-3" id="financeStats" style="margin-bottom:18px;"></div>
+  <div class="card">
+    <div class="card-title"><span>Riwayat Transaksi</span><span class="subtitle" id="financeCount"></span></div>
+    <div id="financeList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+<script type="module" src="/js/controllers/financePage.js"></script>
+</body>
+</html>
