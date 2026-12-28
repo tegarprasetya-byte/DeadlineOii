@@ -2,7 +2,7 @@ import { api } from '../api.js';
 import { initLayout } from '../layout.js';
 import { esc } from './appUtils.js';
 
-initLayout('tabungan');
+if (initLayout('tabungan')) {
 
 function money(value) {
   return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(value) || 0);
@@ -74,3 +74,5 @@ async function load() {
 }
 document.getElementById('addSavingsBtn').onclick = () => openModal({}, load);
 load();
+
+}
